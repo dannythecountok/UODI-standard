@@ -1,0 +1,122 @@
+UODI STANDARD — PERPETUAL ATTRIBUTION LICENSE
+Version 1.0, February 2026
+
+Copyright (C) 2026 Daniel Eduardo Placanica
+República Argentina 1364, Gerli, Buenos Aires B1823MN, Argentina
+danielplacanica@gmail.com
+
+Patent Pending — U.S. Patent App. No. 63/993,355
+Safe Creative: 2602284718909-6XLBXF
+
+================================================================================
+GRANT OF LICENSE
+================================================================================
+
+Subject to the terms and conditions of this License, the Author hereby grants
+you a worldwide, royalty-free, non-exclusive, perpetual license to implement,
+use, and distribute the UODI encoding standard as specified in this repository,
+for any purpose, including commercial use, provided the following conditions
+are met:
+
+================================================================================
+CONDITIONS
+================================================================================
+
+1. MANDATORY ATTRIBUTION
+
+   All implementations, products, services, publications, or derivative works
+   that implement or reference the UODI standard MUST include the following
+   notice in their documentation, software metadata, and any public-facing
+   description:
+
+       "Built on UODI Standard v1.2 — Original specification by
+        Daniel Eduardo Placanica (2026).
+        Patent Pending — U.S. Patent App. No. 63/993,355."
+
+   This attribution is perpetual, irrevocable, and survives any change of
+   ownership, acquisition, or relicensing of the implementing product.
+
+2. DERIVATIVE IDENTIFICATION
+
+   Any derivative or extended specification (e.g., a P200 or P300 variant)
+   MUST:
+   (a) document itself explicitly as a derivative of UODI Standard v1.2;
+   (b) cite "UODI P120 by Daniel Eduardo Placanica (2026)" as its
+       Core Ancestral standard in all documentation; and
+   (c) not claim to be the original UODI standard.
+
+3. PREFIX LINEAGE
+
+   Derivatives that maintain backward compatibility with P120 parsers SHOULD
+   retain the P1xx prefix family. Derivatives introducing breaking changes
+   MUST use a distinct prefix (e.g., P200) and must still comply with
+   condition 2.
+
+================================================================================
+RESERVED RIGHTS — NOT GRANTED BY THIS LICENSE
+================================================================================
+
+The following rights are exclusively reserved by the Author and are NOT granted
+by this License:
+
+A. TRADEMARK
+   The name "UODI" and the full designation "Universal Omnimodal Demand
+   Identifier" are original denominations of the Author. Trademark application
+   in preparation (USPTO Class 9/42). Any use of these names to identify a
+   competing or derivative standard requires written authorization from the
+   Author.
+
+B. PLACANICA VERIFIED SEAL
+   The ::CERT-PLVR tail extension and the "Placanica Verified" certification
+   seal are issued exclusively by the Author under a separate commercial
+   certification license. No entity may use, issue, or simulate the CERT-PLVR
+   extension without written authorization.
+
+C. PATENT RIGHTS
+   The inventive methods described in U.S. Patent App. No. 63/993,355 are
+   protected under U.S. patent law. This License grants permission to implement
+   the standard as specified; it does not grant patent license rights beyond
+   what is necessary to implement the standard in conformance with the
+   specification. Commercial incorporation of the patented methods into
+   products or platforms requires a separate patent license from the Author.
+
+D. MISREPRESENTATION
+   Publishing a modified version of the UODI Core and presenting it as the
+   original UODI standard, or claiming that a derivative work IS the original
+   UODI standard, is prohibited.
+
+================================================================================
+CLARIFICATION
+================================================================================
+
+Implementing the UODI encoding as specified — including all 15 blocks, the
+Geometric Precision Framework (GPF), the CHK4 algorithm, and the tail extension
+mechanism — is FULLY PERMITTED under this License, provided mandatory
+attribution (Condition 1) is included.
+
+In plain terms: implement freely, attribute always, do not rename or misrepresent.
+
+================================================================================
+DISCLAIMER
+================================================================================
+
+THE UODI STANDARD SPECIFICATION IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT.
+
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY ARISING FROM THE USE OF THIS SPECIFICATION OR ANY IMPLEMENTATION
+THEREOF.
+
+================================================================================
+CONTACT FOR LICENSING
+================================================================================
+
+For patent licensing, commercial certification (PLVR seal),
+trademark authorization, or implementation partnerships:
+
+Daniel Eduardo Placanica
+danielplacanica@gmail.com
+https://x.com/O4DBmodel
+
+Copyright (C) 2026 Daniel Eduardo Placanica. All Rights Reserved.
