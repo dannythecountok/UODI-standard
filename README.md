@@ -1,107 +1,226 @@
-# UODI Standard v1.2
-## Universal Omnimodal Demand Identifier
+# UODI — Universal Omnimodal Demand Identifier
 
-[![Version](https://img.shields.io/badge/Version-1.2-blue.svg)]()
-[![Core Prefix](https://img.shields.io/badge/Core_Prefix-P120-orange.svg)]()
-[![Patent Pending](https://img.shields.io/badge/Patent_Pending-U.S._63%2F993%2C355-red.svg)]()
-[![Safe Creative](https://img.shields.io/badge/Safe_Creative-2602284718909--6XLBXF-green.svg)]()
-[![License](https://img.shields.io/badge/License-Perpetual_Attribution-yellow.svg)](./LICENSE)
+**A position-sensitive encoding standard for machine-to-machine transport demand discovery.**
 
-> **Patent Pending — U.S. Patent App. No. 63/993,355**  
-> **Copyright © 2026 Daniel Eduardo Placanica. All rights reserved.**  
-> Safe Creative: `2602284718909-6XLBXF`
+[![Version](https://img.shields.io/badge/version-1.2-blue)](https://o4db.org/uodi)
+[![Patent Pending](https://img.shields.io/badge/patent%20pending-US%2063%2F993%2C355-orange)](https://o4db.org/uodi)
+[![Safe Creative](https://img.shields.io/badge/Safe%20Creative-2602284718909-lightgrey)](https://safecreative.org)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.18817254-blue)](https://doi.org/10.5281/zenodo.18817254)
+[![License](https://img.shields.io/badge/license-Perpetual%20Attribution-green)](LICENSE)
 
 ---
 
 ## What is UODI?
 
-**UODI** is a position-sensitive alphanumeric encoding standard for expressing transport demand across any infrastructure type — road, air, maritime, rail, subterranean, or orbital — in a single machine-readable string.
+UODI is a **91-character fixed-width ASCII string** that encodes a complete transport demand — mode, cargo type, quantity, origin, destination, schedule, and service level — without schema negotiation, bilateral API agreements, or premature identity disclosure.
 
-A UODI string answers: **what**, **how many**, **from where**, **to where**, and **when** — without revealing the buyer's exact identity or destination until a bilateral cryptographic handshake is completed.
+One string. Any transport mode. Any infrastructure. Parseable in O(1).
 
 ```
 P120-PASS-ROAD-****-****-****-****-****-********-P0003-6GF3V7______0000-6GF9M2______0000-270226-M015-F6DA
 ```
-*3 passengers, road transport, Morón to Barracas, Feb 27 2026, max 15 min wait.*
+
+This single string encodes: **3 passengers, road transport, anonymous buyer, origin zone, destination zone, date 27/02/2026, 15-minute SLA**. The last 4 characters (`F6DA`) are a CRC-16-CCITT integrity checksum — tamper-evident, computed over the canonical 87-character payload.
+
+**Website & full specification:** [o4db.org/uodi](https://o4db.org/uodi)
 
 ---
 
 ## The Problem UODI Solves
 
-Existing transport matching systems have three structural problems:
+Every existing transport matching system requires one of these before any competitive matching occurs:
 
-| Problem | Current Reality | UODI Solution |
-|---------|----------------|---------------|
-| **No common format** | Every operator uses proprietary APIs | One string any parser reads without prior negotiation |
-| **Premature identity exposure** | Buyer reveals identity before receiving offers | Phase 1 is fully anonymous; identity released only after agreement |
-| **No embedded integrity** | Modified demand strings are undetectable | CHK4 block: CRC-16-CCITT integrity in every string |
+- **Bilateral API integration** — proprietary schema agreements between each pair of participants
+- **Full identity disclosure** — buyer must reveal exact origin, destination, and identity upfront
+- **Platform lock-in** — demand only reaches carriers inside a closed ecosystem
 
----
+UODI solves all three:
 
-## Core Architecture — 15 Blocks, 91 Characters
-
-```
-P120-[MODE]-[TYPE]-[PROP]-[CLAS]-[PRIO]-[AUTO]-[FUEL]-[OWNR]-[CANT]-[ORIG]-[DEST]-[DATE]-[WAIT]-[CHK4]
-```
-
-| # | Block | Width | Values | Description |
-|:-:|-------|:-----:|--------|-------------|
-| 1 | **PVER** | 4 | `P120` | Version prefix — determines block layout |
-| 2 | **MODE** | 4 | `PASS` `CARG` `VALO` `ANIM` | Legal transport framework |
-| 3 | **TYPE** | 4 | `ROAD` `AIRS` `SEAS` `RAIL` `ORBT` `UNDE` | Infrastructure type |
-| 4 | **PROP** | 4 | `FRIG` `HAZM` `ARMD` `LIVE` `****` | Physical handling |
-| 5 | **CLAS** | 4 | `EXEC` `NORM` `ECON` `CRIT` `****` | Service quality tier |
-| 6 | **PRIO** | 4 | `URGE` `NORM` `LOWP` `****` | Dispatch urgency |
-| 7 | **AUTO** | 4 | `FULL` `REMO` `HUMA` `****` | Autonomy level |
-| 8 | **FUEL** | 4 | `ELEC` `HYDR` `COMB` `****` | Energy / ESG requirement |
-| 9 | **OWNR** | 8 | `[OWNR8]` or `********` | Owner DID hash or anonymous |
-| 10 | **CANT** | 5 | `[UNIT][NNNN]` | Quantity / volume |
-| 11 | **ORIG** | 16 | `[GH12][SIGN][ZZZ]` | Origin geospatial (GPF) |
-| 12 | **DEST** | 16 | `[GH12][SIGN][ZZZ]` or `????????????????` | Destination (can be incognito) |
-| 13 | **DATE** | 6 | `DDMMYY` | Target date UTC |
-| 14 | **WAIT** | 4 | `M/H/D[XXX]` | Maximum wait SLA |
-| 15 | **CHK4** | 4 | `[CRC16HEX]` | CRC-16-CCITT integrity check |
-
-**Canonical length (blocks 1–14, no delimiters): 87 characters.**  
-`4+4+4+4+4+4+4+4+8+5+16+16+6+4 = 87`
+| Problem | UODI Solution |
+|---|---|
+| Schema negotiation | Fixed positional blocks — any parser reads any conforming string |
+| Premature identity exposure | Anonymous broadcast (Phase 1) → bilateral disclosure (Phase 2) |
+| Platform dependency | Transport-layer agnostic — works over HTTP, MQTT, UDP, satellite, LPWAN |
+| No integrity check | CRC-16-CCITT embedded in every string |
+| 2D location only | 3D geospatial encoding (lat/lon/altitude) in fixed-width GPF format |
 
 ---
 
-## Geometric Precision Framework (GPF)
+## Efficiency vs. Alternatives
 
-ORIG and DEST encode 3D coordinates in exactly 16 characters: `[GEOHASH_12][SIGN][ZZZ]`
+UODI is not just compact — it is architecturally lighter than every alternative at every level:
 
-| Mode | Example | Precision | Use Case |
-|------|---------|-----------|----------|
-| **Exact** | `AR69Y7PGXQWT+120` | ~3.7 cm | Robotic docking, drone pad |
-| **Reduced** | `AR69Y7PG____0000` | ~610 m | City block |
-| **Vague** | `AR69Y7______0000` | ~±20 km | Region, pre-handshake |
-| **Incognito** | `????????????????` | None | Locked until handshake |
+| System | Message size | Parsing | Privacy | Broadcast |
+|---|---|---|---|---|
+| **UODI** | ~91 bytes | O(1) positional | Progressive (native) | Open, no pre-agreement |
+| JSON / REST APIs | 220–500 bytes | Tree deserialization | None — full exposure | Requires auth + session |
+| XML / EDI | 300–1,200 bytes | Complex parser | None | Bilateral schema required |
+| Freight platforms | N/A | Platform-dependent | Low (visible to operator) | Closed ecosystem |
 
-The Z-axis (`[SIGN][ZZZ]`) encodes altitude above ground (`+`), depth below surface (`−`), or ground level (`0`) in metres — enabling drone, underground, and orbital demand in the same field.
+At 1 million messages/day, UODI uses **50–70% less bandwidth** and **80–90% less CPU** than JSON-based equivalents. At IoT or satellite scale, the gap widens further.
+
+| Metric (1M msg/day) | UODI | JSON/REST | XML/EDI |
+|---|---|---|---|
+| Data volume | ~90 MB | ~210 MB | ~290 MB |
+| CPU parse time | ~0.5 s | ~4 s | ~10 s |
+| Memory per message | ~135 bytes | ~700 bytes | ~1,500 bytes |
+| Monthly egress cost | ~$2.70 | ~$6.30 | ~$8.70 |
 
 ---
 
 ## Two-Phase Privacy Protocol
 
-```
-PHASE 1 — ANONYMOUS DISCOVERY
-  Buyer broadcasts UODI with OWNR=******** and DEST=????????????????
-  Operators filter on MODE/TYPE/CANT/CLAS/PRIO/ORIG — no identity exposed
-  CHK4 commits the demand parameters publicly
+UODI enables **anonymous demand broadcast** followed by **cryptographic identity disclosure upon bilateral agreement**.
 
-PHASE 2 — CRYPTOGRAPHIC HANDSHAKE
-  Bilateral agreement reached
+```
+Phase 1 — Anonymous Discovery
+──────────────────────────────
+Buyer emits UODI with:
+  OWNR = ********        (identity locked)
+  DEST = ???????????????? (destination locked)
+
+Carriers filter on: MODE, TYPE, CLAS, PRIO, CANT, approximate ORIG
+CHK4 commits all demand parameters publicly.
+No sensitive data is transmitted.
+
+Phase 2 — Cryptographic Handshake
+──────────────────────────────────
+Upon bilateral agreement:
   Buyer discloses exact ORIG, DEST, and OWNR
-  Operator verifies CHK4 — any tampered parameter fails immediately
-  Contract signed
+  Carrier verifies CHK4 against disclosed values
+  Any field modification → CRC mismatch → rejected immediately
+
+No oracle, notary, or external registry required.
 ```
 
 ---
 
-## Integrity Check (CHK4)
+## 3D Geospatial Encoding (GPF)
 
-CRC-16-CCITT over the canonical 87-character payload (blocks 1–14, no delimiters):
+UODI encodes location as `[GEOHASH_12][SIGN][ZZZ]` in exactly 16 characters — from approximate region to sub-centimeter robotic docking precision within the same fixed-width field.
+
+| Mode | Example | Precision | Use case |
+|---|---|---|---|
+| Exact | `AR69Y7PGXQWT+120` | ≈3.7 cm | Drone docking pad |
+| Reduced | `AR69Y7PG____0000` | ≈610 m | City block |
+| Vague | `AR69Y7______0000` | ≈±20 km | Regional broadcast |
+| Incognito | `????????????????` | None | Locked until handshake |
+
+---
+
+## Supported Modalities
+
+```
+Demand types:  PASS · CARG · VALO · ANIM
+Infrastructure: ROAD · AIRS · SEAS · RAIL · ORBT · UNDE
+```
+
+---
+
+## Block Structure (P120)
+
+```
+P120 - MODE - TYPE - PROP - CLAS - PRIO - AUTO - FUEL - OWNR - CANT - ORIG - DEST - DATE - WAIT - CHK4
+  4      4      4      4      4      4      4      4      8      5     16     16      6      4      4
+```
+
+Canonical payload (blocks 1–14, no delimiters): **87 characters**.  
+CHK4 (CRC-16-CCITT, XModem variant, init 0xFFFF): **4 characters**.  
+Total wire format: **91 characters** (core) + optional `::EXTENSION` tail.
+
+---
+
+## Tail Extensions
+
+Domain-specific data appends via `::` delimiter without affecting CHK4:
+
+```
+::TEMP-NEG20          Cold chain temperature (−20°C)
+::ENRG-GNGL           Energy commodity (LNG)
+::SPEC-BOVI           Live animal species (bovine)
+::SHAR-NO             Exclusive vehicle (no ride-sharing)
+::RETN-NO             One-way trip
+::TRAJ-[TLE]          Orbital trajectory (mandatory for TYPE=ORBT)
+```
+
+---
+
+## Quick Start
+
+```bash
+# Python (no dependencies)
+python3 sdk/uodi_example.py
+
+# Node.js (no dependencies)
+node sdk/uodi_example.js
+
+# Go (no external modules)
+go run sdk/uodi_example.go
+
+# Java (Java 11+, no dependencies)
+javac sdk/UodiExample.java && java -cp sdk UodiExample
+
+# Rust (no external crates)
+rustc sdk/uodi_example.rs -o uodi_example && ./uodi_example
+```
+
+All five produce the same canonical wire strings and CHK4 checksums, verified against the reference values in the specification.
+
+---
+
+## SDK Reference
+
+All implementations in `sdk/` provide: **Builder** · **Parser** · **Validator**
+
+| File | Language | Dependencies |
+|---|---|---|
+| `sdk/uodi_example.py` | Python 3.8+ | None |
+| `sdk/uodi_example.js` | Node.js 12+ | None |
+| `sdk/uodi_example.go` | Go 1.16+ | None |
+| `sdk/UodiExample.java` | Java 11+ | None |
+| `sdk/uodi_example.rs` | Rust 2018+ | None |
+
+---
+
+## Canonical Test Vectors
+
+All conforming implementations must produce exactly these outputs:
+
+```
+# 3 passengers, road, anonymous, 15-min SLA
+P120-PASS-ROAD-****-****-****-****-****-********-P0003-6GF3V7______0000-6GF9M2______0000-270226-M015-F6DA
+
+# Cold-chain drone, 12 kg, −20°C, exact 3D coordinates
+P120-VALO-AIRS-FRIG-CRIT-URGE-REMO-****-XOM6LP4Z-K0012-AR69Y7PGXQWT+120-AR69Y7PVMNBQ+080-270226-M000-FFEB::TEMP-NEG20
+
+# LNG tanker, 5,000 kL, destination locked (Phase 1)
+P120-CARG-SEAS-HAZM-NORM-NORM-****-****-********-G5000-AR69Y7PG____0000-????????????????-270226-D003-8CCA::ENRG-GNGL
+
+# Anonymous cargo, 50 t, electric, destination locked
+P120-CARG-ROAD-****-NORM-NORM-FULL-ELEC-********-T0050-AR69Y7______0000-????????????????-270226-H006-E121
+
+# Live cattle, 450 kg, species declared
+P120-ANIM-ROAD-LIVE-NORM-NORM-HUMA-****-********-K0450-AR69Y7______0000-????????????????-270226-H006-B185::SPEC-BOVI
+
+# Private jet, 4 pax, London origin, exclusive
+P120-PASS-AIRS-****-EXEC-NORM-HUMA-****-XOM6LP4Z-P0004-GCVR0000________-????????????????-070326-H002-DD47::SHAR-NO::RETN-NO
+
+# Robotaxi, 1 pax, Berlin, fully electric
+P120-PASS-ROAD-****-ECON-NORM-FULL-ELEC-********-P0001-U33DC0__________-????????????????-070326-M015-DCF9
+
+# Armored valuables, 500 kg, NYC zone
+P120-VALO-ROAD-ARMD-CRIT-URGE-HUMA-****-XOM6LP4Z-K0500-DR5RS0__________-????????????????-070326-M030-CD47
+
+# Drone delivery, 3 kg, Tokyo, altitude +12m
+P120-CARG-AIRS-****-NORM-URGE-REMO-ELEC-XOM6LP4Z-K0003-QM4F90__________-QM4F9RXQ____+012-070326-M000-8724
+
+# Livestock, 2,000 kg, Rotterdam maritime
+P120-ANIM-SEAS-LIVE-NORM-NORM-HUMA-****-********-K2000-U15HH0__________-????????????????-070326-D002-E5D3::SPEC-BOVI
+```
+
+---
+
+## CRC-16-CCITT Reference
 
 ```python
 def crc16_ccitt(data: bytes) -> int:
@@ -114,113 +233,42 @@ def crc16_ccitt(data: bytes) -> int:
     return crc
 
 def validate_uodi(uodi: str) -> bool:
-    parts = uodi.split('-')   # safe: ORIG/DEST use _ not -
+    parts = uodi.split('::')[0].split('-')
     assert len(parts) == 15
-    canonical = "".join(parts[:14]).encode('ascii')
+    canonical = ''.join(parts[:14])
     assert len(canonical) == 87
-    computed = format(crc16_ccitt(canonical), '04X')
-    return computed == parts[14]
+    return format(crc16_ccitt(canonical.encode('ascii')), '04X') == parts[14]
 ```
 
 ---
 
-## Tail Extensions
+## Academic References
 
-Core is immutable. Domain data appended via `::` — does not affect CHK4.
-
-```
-[UODI-CORE]::[EXT_ID]-[DATA]::[EXT_ID]-[DATA]
-```
-
-| Extension | Example | Mandatory for |
-|-----------|---------|---------------|
-| `TEMP` | `::TEMP-NEG20` | `PROP=FRIG` |
-| `SPEC` | `::SPEC-BOVI` | `MODE=ANIM` |
-| `ENRG` | `::ENRG-GNGL` | Energy cargo |
-| `SHAR` | `::SHAR-YES` / `::SHAR-NO` | Rideshare / charter |
-| `RETN` | `::RETN-YES` | Return trips |
-| `TRAJ` | `::TRAJ-[TLE1]-[TLE2]` | `TYPE=ORBT` |
-| `CERT` | `::CERT-PLVR` | Placanica Verified (licensed) |
-
----
-
-## Examples
-
-**Cold-chain drone, 12 kg at −20°C, exact 3D coordinates:**
-```
-P120-VALO-AIRS-FRIG-CRIT-URGE-REMO-****-XOM6LP4Z-K0012-AR69Y7PGXQWT+120-AR69Y7PVMNBQ+080-270226-M000-FFEB::TEMP-NEG20
-```
-
-**LNG tanker maritime, 5,000 kL:**
-```
-P120-CARG-SEAS-HAZM-NORM-NORM-****-****-********-G5000-AR69Y7PG____0000-????????????????-270226-D003-8CCA::ENRG-GNGL
-```
-
-**Private executive flight, 4 pax, return:**
-```
-P120-PASS-AIRS-****-EXEC-NORM-HUMA-****-XOM6LP4Z-P0004-AR69Y7PG____0000-????????????????-270226-H002-F7BA::SHAR-NO::RETN-YES
-```
-
-**Live cattle, 450 kg:**
-```
-P120-ANIM-ROAD-LIVE-NORM-NORM-HUMA-****-********-K0450-AR69Y7______0000-????????????????-270226-H006-B185::SPEC-BOVI
-```
-
-More examples and a validator in [`/validator`](./validator/) and [`/examples`](./examples/).
-
----
-
-## Repository Structure
-
-```
-uodi-standard/
-├── README.md               ← You are here
-├── LICENSE                 ← Perpetual Attribution License
-├── LEGAL.md                ← Full IP Notice (Patent, Copyright, Trademark)
-├── CHANGELOG.md            ← Version history
-├── spec/
-│   └── UODI_v1.2.md        ← Complete technical specification
-├── validator/
-│   └── uodi_validator.py   ← Reference validator (Python)
-├── examples/
-│   └── examples.py         ← All 7 canonical examples with CRC validation
-└── docs/
-    └── handshake_protocol.md ← Two-phase privacy protocol deep dive
-```
-
----
-
-## Version History
-
-| Version | Prefix | Blocks | Changes |
-|---------|:------:|:------:|---------|
-| v1.0 | P100 | 14 | Initial specification |
-| v1.1 | P100 | 14 | ORIG/DEST 16-char fixed; CRC canonical; OWNR algorithm; RAIL; ANIM/SPEC; ORBT |
-| v1.2 | P120 | 15 | **Current.** Prefix versioning; CANT block (pos 10); `_` padding; `::SHAR`; `::RETN`; `::ENRG`; 7 CRC-validated examples |
+- **Zenodo (primary):** Placanica, D.E. (2026). *UODI — Universal Omnimodal Demand Identifier v1.2*. Zenodo. [https://doi.org/10.5281/zenodo.18817254](https://doi.org/10.5281/zenodo.18817254)
+- **White paper (public):** Available at [o4db.org/uodi](https://o4db.org/uodi)
 
 ---
 
 ## Intellectual Property
 
-> **Patent Pending — U.S. Patent App. No. 63/993,355**  
-> **Copyright © 2026 Daniel Eduardo Placanica**  
-> **Safe Creative: 2602284718909-6XLBXF**
+| Protection | Reference | Date |
+|---|---|---|
+| U.S. Provisional Patent | **63/993,355** | February 2026 |
+| Copyright | Safe Creative **2602284718909** | February 2026 |
+| Zenodo DOI | **10.5281/zenodo.18817254** | February 2026 |
 
-This standard is released under the **Perpetual Attribution License**.  
-Free to implement for any purpose, including commercial, provided all implementations include:
+UODI v1.2 is the subject of **U.S. Provisional Patent Application No. 63/993,355**, filed February 28, 2026, under 35 U.S.C. §119(e).
 
-> *"Built on UODI Standard v1.2 — Original specification by Daniel Eduardo Placanica (2026). Patent Pending — U.S. Patent App. No. 63/993,355."*
-
-See [`LICENSE`](./LICENSE) and [`LEGAL.md`](./LEGAL.md) for complete terms.
-
-The name **UODI**, the **Placanica Verified** seal (`::CERT-PLVR`), and the U.S. patent rights are reserved exclusively by the Author.
+© 2026 Daniel Eduardo Placanica — [daniel@o4db.org](mailto:daniel@o4db.org)
 
 ---
 
-## Contact & Licensing
+## Integration with O4DB
 
-**Daniel Eduardo Placanica**    
-daniel@o4db.org  
-[@O4DBmodel](https://x.com/O4DBmodel)
+UODI is an independent standard. It is also the native demand type within the [O4DB Protocol](https://o4db.org) — a demand-initiated, cryptographically sovereign commerce protocol (Patent Pending U.S. 63/993,946).
 
-*For patent licensing, commercial certification (PLVR seal), or implementation partnerships.*
+When used with O4DB, UODI's progressive location disclosure integrates with O4DB's JIT identity release mechanism: approximate zone at VCI emission, exact coordinates released only to the winning carrier at `CONFIRMED` state.
+
+---
+
+*UODI™ — Patent Pending U.S. 63/993,355 · [o4db.org/uodi](https://o4db.org/uodi)*

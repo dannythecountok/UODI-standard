@@ -7,6 +7,20 @@ Patent Pending — U.S. Patent App. No. 63/993,355
 
 ---
 
+## [v1.2.1] — March 2026 — Administrative update
+
+### Changed
+- USPTO Provisional Patent Application No. **63/993,355** confirmed (filed February 28, 2026).
+- Safe Creative registration **2602284718909** confirmed (February 2026).
+- Zenodo DOI **10.5281/zenodo.18817254** assigned.
+- Public contact updated to **daniel@o4db.org**.
+- Website published at **o4db.org/uodi**.
+- Physical address removed from public-facing files.
+- 10 canonical test vectors added to README (including 5 international examples with verified CHK4s).
+- SDK examples added: Python, Go, Node.js, Java, Rust — all zero-dependency, all verified.
+
+---
+
 ## [v1.2] — February 2026 — Core Prefix P120 — **Current**
 
 ### Added

@@ -13,8 +13,8 @@ encoding architecture, and protocol definitions are the exclusive intellectual
 property of:
 
 **Daniel Eduardo Placanica**  
-República Argentina 1364, Gerli, Buenos Aires B1823MN, Argentina  
-danielplacanica@gmail.com
+  
+daniel@o4db.org
 
 ### Established Legal Priority
 
@@ -107,8 +107,8 @@ For patent licensing, commercial certification (PLVR seal),
 trademark authorization, or implementation partnerships:
 
 **Daniel Eduardo Placanica**  
-danielplacanica@gmail.com  
-[@O4DBmodel](https://x.com/O4DBmodel)
+daniel@o4db.org  
+[@O4DBmodel](https://o4db.org/uodi)
 
 ---
 
